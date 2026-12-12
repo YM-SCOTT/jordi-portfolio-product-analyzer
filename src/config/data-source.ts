@@ -2,56 +2,67 @@
 import "reflect-metadata";
 
 import { DataSource } from "typeorm";
-import { env } from "./env";
 
-import { Ciudad } from "../entities/Ciudad";
-import { TipoProducto } from "../entities/TipoProducto";
-import { Producto } from "../entities/Producto";
-import { Cliente } from "../entities/Cliente";
-import { ClienteProducto } from "../entities/ClienteProducto";
+import { env } from "./env.js";
 
+import { Ciudad } from "../entities/Ciudad.js";
+import { Cliente } from "../entities/Cliente.js";
+import { ClienteProducto } from "../entities/ClienteProducto.js";
+import { Producto } from "../entities/Producto.js";
+import { TipoProducto } from "../entities/TipoProducto.js";
+
+/**
+ * Configuración central de TypeORM.
+ *
+ * Establece la conexión del backend con PostgreSQL
+ * alojado en Supabase.
+ *
+ * La estructura de la base de datos es administrada
+ * externamente, por lo que TypeORM no debe modificarla.
+ */
 export const AppDataSource = new DataSource({
-    // Motor de base de datos PostgreSQL
+
+    // Motor de base de datos.
     type: "postgres",
 
-    // Cadena de conexión de Supabase
+    // Cadena de conexión obtenida desde las variables de entorno.
     url: env.DATABASE_URL,
 
-    // Esquema donde están las tablas migradas
+    // Esquema de PostgreSQL.
     schema: "public",
 
-    // Ubicación de las entidades TypeORM
+    // Entidades registradas en TypeORM.
     entities: [
         Ciudad,
-        TipoProducto,
-        Producto,
         Cliente,
-        ClienteProducto
+        ClienteProducto,
+        Producto,
+        TipoProducto,
     ],
 
-    // Protección de la estructura existente
+    // Protección de la estructura de la base de datos.
     synchronize: false,
     migrationsRun: false,
     dropSchema: false,
 
-    // Registro de errores y advertencias
+    // Registro de eventos y errores.
     logging: env.NODE_ENV === "development"
         ? ["error", "warn"]
         : ["error"],
 
-    // Configuración de conexión SSL
+    // Conexión cifrada con Supabase.
     ssl: {
-        rejectUnauthorized: false
+        rejectUnauthorized: false,
     },
 
-    // Configuración del pool de conexiones
+    // Configuración del pool de conexiones.
     extra: {
         max: 5,
         min: 0,
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 15000
+        connectionTimeoutMillis: 15000,
     },
 
-    // Identificación de la aplicación
-    applicationName: "JordiPortfolioProductAnalyzer"
+    // Identificador de la aplicación.
+    applicationName: "JordiPortfolioProductAnalyzer",
 });

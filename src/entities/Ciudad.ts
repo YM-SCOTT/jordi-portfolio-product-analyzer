@@ -1,38 +1,54 @@
 
 import {
-    Entity,
-    PrimaryGeneratedColumn,
     Column,
-    OneToMany
+    Entity,
+    OneToMany,
+    PrimaryGeneratedColumn,
 } from "typeorm";
 
-import { Cliente } from "./Cliente";
+import { Cliente } from "./Cliente.js";
 
-// Representa la tabla Ciudad de PostgreSQL
-@Entity({ name: "Ciudad", schema: "public" })
+/**
+ * Entidad Ciudad.
+ *
+ * Representa la tabla "ciudad" del esquema "public"
+ * en PostgreSQL.
+ */
+@Entity({
+    name: "ciudad",
+    schema: "public",
+})
 export class Ciudad {
 
+    // Identificador único generado automáticamente por PostgreSQL.
     @PrimaryGeneratedColumn({
-        name: "IdCiudad",
-        type: "integer"
+        name: "idciudad",
+        type: "integer",
     })
     IdCiudad!: number;
 
+    // Nombre de la ciudad.
     @Column({
-        name: "Nombre",
+        name: "nombre",
         type: "varchar",
-        length: 60
+        length: 60,
+        nullable: false,
     })
     Nombre!: string;
 
+    // Departamento al que pertenece la ciudad.
     @Column({
-        name: "Departamento",
+        name: "departamento",
         type: "varchar",
-        length: 60
+        length: 60,
+        nullable: false,
     })
     Departamento!: string;
 
-    // Una ciudad puede tener varios clientes
-    @OneToMany(() => Cliente, cliente => cliente.Ciudad)
+    // Relación: una ciudad puede estar asociada a varios clientes.
+    @OneToMany(
+        () => Cliente,
+        (cliente) => cliente.Ciudad,
+    )
     Clientes!: Cliente[];
 }

@@ -1,65 +1,175 @@
 
 import {
-    Entity,
-    PrimaryGeneratedColumn,
     Column,
+    Entity,
+    JoinColumn,
     ManyToOne,
     OneToMany,
-    JoinColumn
+    PrimaryGeneratedColumn,
+    Unique,
 } from "typeorm";
 
-import { Ciudad } from "./Ciudad";
-import { ClienteProducto } from "./ClienteProducto";
+import { Ciudad } from "./Ciudad.js";
+import { ClienteProducto } from "./ClienteProducto.js";
 
-@Entity({ name: "Cliente", schema: "public" })
+/**
+ * Entidad Cliente.
+ *
+ * Representa la tabla "cliente" del esquema "public"
+ * en PostgreSQL.
+ */
+@Entity({
+    name: "cliente",
+    schema: "public",
+})
+@Unique("uq_cliente_documento", ["TipoDocumento", "NumeroDocumento"])
+@Unique("uq_cliente_email", ["Email"])
 export class Cliente {
 
-    @PrimaryGeneratedColumn({ name: "IdCliente", type: "integer" })
+    // Identificador único generado automáticamente por PostgreSQL.
+    @PrimaryGeneratedColumn({
+        name: "idcliente",
+        type: "integer",
+    })
     IdCliente!: number;
 
-    @Column({ name: "TipoDocumento", type: "varchar", length: 10, default: "DPI" })
+    // Tipo de documento de identificación.
+    @Column({
+        name: "tipodocumento",
+        type: "varchar",
+        length: 10,
+        default: "DPI",
+        nullable: false,
+    })
     TipoDocumento!: string;
 
-    @Column({ name: "NumeroDocumento", type: "varchar", length: 20 })
+    // Número del documento de identificación.
+    @Column({
+        name: "numerodocumento",
+        type: "varchar",
+        length: 20,
+        nullable: false,
+    })
     NumeroDocumento!: string;
 
-    @Column({ name: "Nombres", type: "varchar", length: 80 })
+    // Nombres del cliente.
+    @Column({
+        name: "nombres",
+        type: "varchar",
+        length: 80,
+        nullable: false,
+    })
     Nombres!: string;
 
-    @Column({ name: "Apellidos", type: "varchar", length: 80 })
+    // Apellidos del cliente.
+    @Column({
+        name: "apellidos",
+        type: "varchar",
+        length: 80,
+        nullable: false,
+    })
     Apellidos!: string;
 
-    @Column({ name: "FechaNacimiento", type: "date" })
+    // Fecha de nacimiento.
+    @Column({
+        name: "fechanacimiento",
+        type: "date",
+        nullable: false,
+    })
     FechaNacimiento!: string;
 
-    @Column({ name: "Genero", type: "char", length: 1 })
+    // Género registrado.
+    @Column({
+        name: "genero",
+        type: "char",
+        length: 1,
+        nullable: false,
+    })
     Genero!: string;
 
-    @Column({ name: "Email", type: "varchar", length: 120 })
+    // Correo electrónico.
+    @Column({
+        name: "email",
+        type: "varchar",
+        length: 120,
+        nullable: false,
+    })
     Email!: string;
 
-    @Column({ name: "Telefono", type: "varchar", length: 15 })
+    // Número telefónico.
+    @Column({
+        name: "telefono",
+        type: "varchar",
+        length: 15,
+        nullable: false,
+    })
     Telefono!: string;
 
-    @Column({ name: "Direccion", type: "varchar", length: 150 })
+    // Dirección de residencia.
+    @Column({
+        name: "direccion",
+        type: "varchar",
+        length: 150,
+        nullable: false,
+    })
     Direccion!: string;
 
-    @Column({ name: "IdCiudad", type: "integer" })
+    // Identificador de la ciudad de residencia.
+    @Column({
+        name: "idciudad",
+        type: "integer",
+        nullable: false,
+    })
     IdCiudad!: number;
 
-    @Column({ name: "IngresoMensual", type: "decimal", precision: 12, scale: 2 })
+    // Ingreso mensual. PostgreSQL devuelve NUMERIC como string
+    // para preservar la precisión decimal.
+    @Column({
+        name: "ingresomensual",
+        type: "numeric",
+        precision: 12,
+        scale: 2,
+        nullable: false,
+    })
     IngresoMensual!: string;
 
-    @Column({ name: "FechaRegistro", type: "date" })
+    // Fecha de registro del cliente.
+    @Column({
+        name: "fecharegistro",
+        type: "date",
+        nullable: false,
+    })
     FechaRegistro!: string;
 
-    @Column({ name: "Estado", type: "varchar", length: 10, default: "ACTIVO" })
+    // Estado actual del cliente.
+    @Column({
+        name: "estado",
+        type: "varchar",
+        length: 10,
+        default: "ACTIVO",
+        nullable: false,
+    })
     Estado!: string;
 
-    @ManyToOne(() => Ciudad, ciudad => ciudad.Clientes)
-    @JoinColumn({ name: "IdCiudad", referencedColumnName: "IdCiudad" })
+    // Relación: muchos clientes pueden pertenecer a una ciudad.
+    @ManyToOne(
+        () => Ciudad,
+        (ciudad) => ciudad.Clientes,
+        {
+            nullable: false,
+        },
+    )
+    @JoinColumn({
+        name: "idciudad",
+        referencedColumnName: "IdCiudad",
+        foreignKeyConstraintName: "fk_cliente_ciudad",
+    })
     Ciudad!: Ciudad;
 
-    @OneToMany(() => ClienteProducto, contrato => contrato.Cliente)
+    // Relación: un cliente puede tener varios contratos.
+    @OneToMany(
+        () => ClienteProducto,
+        (contrato) => contrato.Cliente,
+    )
     Contratos!: ClienteProducto[];
 }

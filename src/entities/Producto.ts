@@ -1,64 +1,163 @@
 
 import {
-    Entity,
-    PrimaryGeneratedColumn,
     Column,
+    Entity,
+    JoinColumn,
     ManyToOne,
     OneToMany,
-    JoinColumn
+    PrimaryGeneratedColumn,
+    Unique,
 } from "typeorm";
 
-import { TipoProducto } from "./TipoProducto";
-import { ClienteProducto } from "./ClienteProducto";
+import { TipoProducto } from "./TipoProducto.js";
+import { ClienteProducto } from "./ClienteProducto.js";
 
-@Entity({ name: "Producto", schema: "public" })
+/**
+ * Entidad Producto.
+ *
+ * Representa la tabla "producto" del esquema "public"
+ * en PostgreSQL.
+ *
+ * Cada producto pertenece a un tipo de producto y
+ * puede estar asociado a múltiples contratos.
+ */
+@Entity({
+    name: "producto",
+    schema: "public",
+})
+@Unique("uq_producto_codigo", ["Codigo"])
 export class Producto {
 
-    @PrimaryGeneratedColumn({ name: "IdProducto", type: "integer" })
+    // Identificador único generado automáticamente por PostgreSQL.
+    @PrimaryGeneratedColumn({
+        name: "idproducto",
+        type: "integer",
+    })
     IdProducto!: number;
 
-    @Column({ name: "Codigo", type: "char", length: 6, unique: true })
+    // Código único del producto.
+// Código único del producto.
+    @Column({
+        name: "codigo",
+        type: "char",
+        length: 6,
+        nullable: false,
+    })
     Codigo!: string;
 
-    @Column({ name: "Nombre", type: "varchar", length: 80 })
+    // Nombre comercial del producto.
+    @Column({
+        name: "nombre",
+        type: "varchar",
+        length: 80,
+        nullable: false,
+    })
     Nombre!: string;
 
-    @Column({ name: "IdTipoProducto", type: "integer" })
+    // Identificador del tipo de producto.
+    @Column({
+        name: "idtipoproducto",
+        type: "integer",
+        nullable: false,
+    })
     IdTipoProducto!: number;
 
+    // Descripción del producto.
     @Column({
-        name: "Descripcion",
+        name: "descripcion",
         type: "varchar",
         length: 250,
-        nullable: true
+        nullable: true,
     })
     Descripcion!: string | null;
 
-    @Column({ name: "Moneda", type: "char", length: 3, default: "USD" })
+    // Moneda utilizada por el producto.
+    @Column({
+        name: "moneda",
+        type: "char",
+        length: 3,
+        default: "USD",
+        nullable: false,
+    })
     Moneda!: string;
 
-    @Column({ name: "TasaInteresAnual", type: "decimal", precision: 5, scale: 2, default: 0 })
+    // Tasa de interés anual.
+    @Column({
+        name: "tasainteresanual",
+        type: "numeric",
+        precision: 5,
+        scale: 2,
+        default: 0,
+        nullable: false,
+    })
     TasaInteresAnual!: string;
 
-    @Column({ name: "CuotaManejo", type: "decimal", precision: 10, scale: 2, default: 0 })
+    // Cuota de manejo del producto.
+    @Column({
+        name: "cuotamanejo",
+        type: "numeric",
+        precision: 10,
+        scale: 2,
+        default: 0,
+        nullable: false,
+    })
     CuotaManejo!: string;
 
-    @Column({ name: "MontoMinimo", type: "decimal", precision: 14, scale: 2, default: 0 })
+    // Monto mínimo requerido.
+    @Column({
+        name: "montominimo",
+        type: "numeric",
+        precision: 14,
+        scale: 2,
+        default: 0,
+        nullable: false,
+    })
     MontoMinimo!: string;
 
-    @Column({ name: "PlazoMaxMeses", type: "integer", nullable: true })
+    // Plazo máximo expresado en meses.
+    @Column({
+        name: "plazomaxmeses",
+        type: "integer",
+        nullable: true,
+    })
     PlazoMaxMeses!: number | null;
 
-    @Column({ name: "Estado", type: "varchar", length: 10, default: "ACTIVO" })
+    // Estado actual del producto.
+    @Column({
+        name: "estado",
+        type: "varchar",
+        length: 10,
+        default: "ACTIVO",
+        nullable: false,
+    })
     Estado!: string;
 
-    @Column({ name: "FechaLanzamiento", type: "date" })
+    // Fecha de lanzamiento del producto.
+    @Column({
+        name: "fechalanzamiento",
+        type: "date",
+        nullable: false,
+    })
     FechaLanzamiento!: string;
 
-    @ManyToOne(() => TipoProducto, tipo => tipo.Productos)
-    @JoinColumn({ name: "IdTipoProducto", referencedColumnName: "IdTipoProducto" })
+    // Relación: muchos productos pueden pertenecer a un tipo.
+    @ManyToOne(
+        () => TipoProducto,
+        (tipo) => tipo.Productos,
+        {
+            nullable: false,
+        },
+    )
+    @JoinColumn({
+        name: "idtipoproducto",
+        referencedColumnName: "IdTipoProducto",
+    })
     TipoProducto!: TipoProducto;
 
-    @OneToMany(() => ClienteProducto, contrato => contrato.Producto)
+    // Relación: un producto puede estar asociado a varios contratos.
+    @OneToMany(
+        () => ClienteProducto,
+        (contrato) => contrato.Producto,
+    )
     Contratos!: ClienteProducto[];
 }

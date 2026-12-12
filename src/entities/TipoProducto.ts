@@ -1,30 +1,59 @@
 
 import {
-    Entity,
-    PrimaryGeneratedColumn,
     Column,
-    OneToMany
+    Entity,
+    OneToMany,
+    PrimaryGeneratedColumn,
+    Unique,
 } from "typeorm";
 
-import { Producto } from "./Producto";
+import { Producto } from "./Producto.js";
 
-@Entity({ name: "TipoProducto", schema: "public" })
+/**
+ * Entidad TipoProducto.
+ *
+ * Representa la tabla "tipoproducto" del esquema "public"
+ * en PostgreSQL.
+ *
+ * Cada tipo de producto puede estar asociado
+ * a múltiples productos.
+ */
+@Entity({
+    name: "tipoproducto",
+    schema: "public",
+})
+@Unique("uq_tipoproducto_nombre", ["Nombre"])
 export class TipoProducto {
 
-    @PrimaryGeneratedColumn({ name: "IdTipoProducto", type: "integer" })
+    // Identificador único generado automáticamente por PostgreSQL.
+    @PrimaryGeneratedColumn({
+        name: "idtipoproducto",
+        type: "integer",
+    })
     IdTipoProducto!: number;
 
-    @Column({ name: "Nombre", type: "varchar", length: 40 })
+    // Nombre del tipo de producto.
+    @Column({
+        name: "nombre",
+        type: "varchar",
+        length: 40,
+        nullable: false,
+    })
     Nombre!: string;
 
+    // Descripción del tipo de producto.
     @Column({
-        name: "Descripcion",
+        name: "descripcion",
         type: "varchar",
         length: 200,
-        nullable: true
+        nullable: true,
     })
     Descripcion!: string | null;
 
-    @OneToMany(() => Producto, producto => producto.TipoProducto)
+    // Relación: un tipo de producto puede tener varios productos.
+    @OneToMany(
+        () => Producto,
+        (producto) => producto.TipoProducto,
+    )
     Productos!: Producto[];
 }
